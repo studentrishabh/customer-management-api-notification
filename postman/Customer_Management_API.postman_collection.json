@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "Customer Management API",
+    "_postman_id": "a1b2c3d4-1111-2222-3333-444455556666",
+    "description": "Laravel 10 + Sanctum REST API for the PHP Developer Assessment (Admin CSV upload, Customer list, Payment status, Notifications, Reports).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "customer_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Login (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const data = pm.response.json();",
+              "    pm.collectionVariables.set('token', data.token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
+      }
+    },
+    {
+      "name": "2. Upload Customer CSV (Admin only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "file", "type": "file", "src": [] }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/admin/upload-csv", "host": ["{{base_url}}"], "path": ["admin", "upload-csv"] }
+      }
+    },
+    {
+      "name": "3. Customer List",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/customers?search=&per_page=15",
+          "host": ["{{base_url}}"],
+          "path": ["customers"],
+          "query": [
+            { "key": "search", "value": "", "description": "Searches name, email and phone_number together" },
+            { "key": "name", "value": "", "disabled": true },
+            { "key": "email", "value": "", "disabled": true },
+            { "key": "phone_number", "value": "", "disabled": true },
+            { "key": "per_page", "value": "15" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Update Payment Status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_status\": \"Paid\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/customer/{{customer_id}}/payment-status",
+          "host": ["{{base_url}}"],
+          "path": ["customer", "{{customer_id}}", "payment-status"]
+        }
+      }
+    },
+    {
+      "name": "5. Send Notification (Email)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"email\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/customer/{{customer_id}}/send-notification",
+          "host": ["{{base_url}}"],
+          "path": ["customer", "{{customer_id}}", "send-notification"]
+        }
+      }
+    },
+    {
+      "name": "5b. Send Notification (WhatsApp)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"whatsapp\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/customer/{{customer_id}}/send-notification",
+          "host": ["{{base_url}}"],
+          "path": ["customer", "{{customer_id}}", "send-notification"]
+        }
+      }
+    },
+    {
+      "name": "6. Reports (bonus standalone endpoint)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/reports", "host": ["{{base_url}}"], "path": ["reports"] }
+      }
+    },
+    {
+      "name": "Logout (bonus)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": { "raw": "{{base_url}}/logout", "host": ["{{base_url}}"], "path": ["logout"] }
+      }
+    }
+  ]
+}
